@@ -1,12 +1,13 @@
 return {
-  settings = {
-    python = {
-      analysis = {
-        pythonVersion = "3.12",
-        typeCheckingMode = "strict",
-        deprecateTypingAliases = true,
-        reportDeprecated = "error",
-      },
+    settings = {
+        python = {
+            analysis = {
+                typeCheckingMode = "strict",
+                diagnosticSeverityOverrides = {
+                    reportMissingModuleSource = "none",
+                    reportMissingTypeStubs = "none"
+                },
+            },
+        },
     },
-  },
 }

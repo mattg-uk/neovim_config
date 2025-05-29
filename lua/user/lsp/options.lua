@@ -56,7 +56,7 @@ M.lsp_generic_setup = function()
 end
 
 local function lsp_keymaps(bufnr)
-    local opts = { noremap = true, silent = true }
+    local opts = { noremap = true, silent = false }
     local keymap = vim.api.nvim_buf_set_keymap
 
     keymap(bufnr, 'n', 'gD', '<cmd>lua vim.lsp.buf.declaration()<CR>', opts)
@@ -85,13 +85,12 @@ M.on_attach = function(client, bufnr)
     lsp_client_dependent_callback(client)
 end
 
-local capabilities = vim.lsp.protocol.make_client_capabilities()
-
 local status_ok, cmp_nvim_lsp = pcall(require, "cmp_nvim_lsp")
 if not status_ok then
     return
 end
 
-M.capabilities = cmp_nvim_lsp.default_capabilities(capabilities)
+-- cmp takes into account vim.lsp.protocol.make_client_capabilities() now 
+M.capabilities = cmp_nvim_lsp.default_capabilities()
 
 return M

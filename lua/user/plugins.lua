@@ -95,6 +95,7 @@ return packer.startup(function(use)
 
     -- DAP for debugging
     use "mfussenegger/nvim-dap"
+    use "nvim-neotest/nvim-nio"
     use "mfussenegger/nvim-dap-python"
     use "rcarriga/nvim-dap-ui"
 
