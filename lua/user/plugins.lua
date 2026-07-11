@@ -40,20 +40,23 @@ packer.init {
 
 -- Install your plugins here
 return packer.startup(function(use)
-    -- My plugins here
+    -- My plugins here - base 
     use "wbthomason/packer.nvim" -- Have packer manage itself
     use "nvim-lua/popup.nvim"    -- An implementation of the Popup API from vim in Neovim
     use "nvim-lua/plenary.nvim"  -- Useful lua functions used ny lots of plugins
 
+    -- Environment features
+    use "kyazdani42/nvim-web-devicons"
+    use "kyazdani42/nvim-tree.lua"  -- File explorer
+    use "akinsho/bufferline.nvim"   -- show the files as tabs
+    use "moll/vim-bbye"             -- close buffers easily
+    use 'nvim-lualine/lualine.nvim' -- status line at the bottom
+    use "akinsho/toggleterm.nvim"   -- open a terminal easily
+
+    -- Editing facilites
     use "windwp/nvim-autopairs"  -- Autopairs, integrates with both cmp and treesitter
     use "numToStr/Comment.nvim"  -- Easily comment stuff
-    use "kyazdani42/nvim-web-devicons"
-    use "kyazdani42/nvim-tree.lua"
-    use "akinsho/bufferline.nvim"
-    use "moll/vim-bbye"
-    use 'nvim-lualine/lualine.nvim'
-    use "akinsho/toggleterm.nvim"
-
+    --
     -- Colorschemes
     use "folke/tokyonight.nvim"
     use "morhetz/gruvbox"
@@ -66,7 +69,7 @@ return packer.startup(function(use)
     use "hrsh7th/cmp-cmdline"          -- cmdline completions
 
     use "saadparwaiz1/cmp_luasnip"     -- snippet completions
-    use "L3MON4D3/LuaSnip"             --snippet engine
+    use "L3MON4D3/LuaSnip"             -- snippet engine
     use "rafamadriz/friendly-snippets" -- a bunch of snippets to use
 
     -- LSP
@@ -74,20 +77,18 @@ return packer.startup(function(use)
     use "williamboman/mason-lspconfig.nvim"
     use "neovim/nvim-lspconfig" -- enable LSP
     use "folke/neodev.nvim"     -- lsp extensions for lua development
-    use "nvimtools/none-ls.nvim"
 
     -- Telescope
+    use "sharkdp/fd"
+    use { 'nvim-telescope/telescope-fzf-native.nvim', run = 'make'}
     use "nvim-telescope/telescope.nvim"
     use 'nvim-telescope/telescope-media-files.nvim'
-    use "sharkdp/fd"
-    use { 'nvim-telescope/telescope-fzf-native.nvim', run = 'cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release && cmake --install build --prefix build' }
 
     -- Treesitter
     use {
         "nvim-treesitter/nvim-treesitter",
         run = ":TSUpdate",
     }
-    use "p00f/nvim-ts-rainbow"
     use 'JoosepAlviste/nvim-ts-context-commentstring'
 
     -- Git

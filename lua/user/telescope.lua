@@ -5,8 +5,6 @@ end
 
 local actions = require "telescope.actions"
 
-require('telescope').load_extension('fzf')
-require('telescope').load_extension('media_files')
 
 telescope.setup {
   defaults = {
@@ -109,3 +107,6 @@ telescope.setup {
     -- please take a look at the readme of the extension you want to configure
   },
 }
+
+require('telescope').load_extension('media_files')
+require('telescope').load_extension('fzf')
