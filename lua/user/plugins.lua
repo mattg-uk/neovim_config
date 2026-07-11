@@ -40,7 +40,7 @@ packer.init {
 
 -- Install your plugins here
 return packer.startup(function(use)
-    -- My plugins here - base 
+    -- My plugins here - base
     use "wbthomason/packer.nvim" -- Have packer manage itself
     use "nvim-lua/popup.nvim"    -- An implementation of the Popup API from vim in Neovim
     use "nvim-lua/plenary.nvim"  -- Useful lua functions used ny lots of plugins
@@ -54,8 +54,8 @@ return packer.startup(function(use)
     use "akinsho/toggleterm.nvim"   -- open a terminal easily
 
     -- Editing facilites
-    use "windwp/nvim-autopairs"  -- Autopairs, integrates with both cmp and treesitter
-    use "numToStr/Comment.nvim"  -- Easily comment stuff
+    use "windwp/nvim-autopairs" -- Autopairs, integrates with both cmp and treesitter
+    use "numToStr/Comment.nvim" -- Easily comment stuff
     --
     -- Colorschemes
     use "folke/tokyonight.nvim"
@@ -80,7 +80,7 @@ return packer.startup(function(use)
 
     -- Telescope
     use "sharkdp/fd"
-    use { 'nvim-telescope/telescope-fzf-native.nvim', run = 'make'}
+    use { 'nvim-telescope/telescope-fzf-native.nvim', run = vim.fn.has('win32') == 1 and 'mingw32-make' or 'make' }
     use "nvim-telescope/telescope.nvim"
     use 'nvim-telescope/telescope-media-files.nvim'
 

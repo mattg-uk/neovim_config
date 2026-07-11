@@ -15,20 +15,25 @@ local opts = { noremap = true, silent = true }
 dap.defaults.fallback.terminal_win_cmd = 'vsplit new'
 dap.defaults.fallback.focus_terminal = true
 
--- This is also used for the setup of nvim-dap-python, which uses debugpy
-local pythonvenv = os.getenv('HOME') .. '/.virtualenvs/debugpy/bin/python'
+local windows = vim.fn.has("win32") == 1
 
 -- Get the AD7 debug adapter directly from Mason
-local cpptools = os.getenv('HOME') .. '/.local/share/nvim/mason/packages/cpptools/extension/debugAdapters/bin/OpenDebugAD7'
+local cpptools = vim.fn.stdpath('data') .. '/mason/packages/cpptools/extension/debugAdapters/bin/OpenDebugAD7' .. (windows and '.exe' or '')
 
--- Likewise, codelldb will come from Mason
-local codelldb = os.getenv('HOME') .. '/.local/share/nvim/mason/packages/codelldb/codelldb'
+-- Differentiate home directory on OS
+local home = windows and os.getenv('USERPROFILE') or os.getenv('HOME')
+
+-- Use the python .virtualenvs folder directly
+local pythonvenv = home .. (windows and '/Virtualenvs/debugpy/Scripts/python.exe' or '/.virtualenvs/debugpy/bin/python')
 
 -- nvim-dap: debug adapters to launch / connect to debuggee
 dap.adapters.cppdbg = {
     id = 'cppdbg',
     type = 'executable',
-    command = cpptools
+    command = cpptools,
+    options = {
+        detached = false
+    }
 }
 
 dap.adapters.python = {
@@ -38,29 +43,13 @@ dap.adapters.python = {
     args = { '-m', 'debugpy.adapter' }
 }
 
-dap.adapters.codelldb = {
-    type = "server",
-    port = "${port}",
-    executable = {
-        command = codelldb,
-        args = { "--port", "${port}" },
-    },
-}
-
 local function getpath()
     return vim.fn.input({ prompt = 'Path to executable: ', default = vim.fn.getcwd() .. '/', completion = 'file' })
 end
 
+
 -- configurations for the debug adapters
 dap.configurations.cpp = {
-    {
-        name = "Launch file (LLDB)",
-        type = "codelldb",
-        request = "launch",
-        program = getpath,
-        cwd = '${workspaceFolder}',
-        stopAtEntry = true,
-    },
     {
         name = "Launch file (cpptools)",
         type = "cppdbg",
@@ -68,17 +57,20 @@ dap.configurations.cpp = {
         program = getpath,
         cwd = '${workspaceFolder}',
         stopAtEntry = true,
+        MIMode = "gdb",
+        miDebuggerPath = windows and "C:\\msys64\\ucrt64\\bin\\gdb.exe" or "/usr/bin/gdb",
+        externalConsole = false
     },
-    -- cpptools makes more sense for gdb than codelldb 
+    -- cpptools makes more sense for gdb than codelldb
     {
         name = 'Attach to gdb :1234',
         type = 'cppdbg',
         request = 'launch',
+        program = getpath,
+        cwd = '${workspaceFolder}',
         MIMode = 'gdb',
         miDebuggerServerAddress = 'localhost:1234',
-        miDebuggerPath = '/usr/bin/gdb',
-        cwd = '${workspaceFolder}',
-        program = getpath,
+        miDebuggerPath = windows and "C:\\msys64\\ucrt64\\bin\\gdb.exe"  or "/usr/bin/gdb",
     },
     -- for embedded targets, cpptools works best
     {
@@ -87,7 +79,7 @@ dap.configurations.cpp = {
         request = 'launch',
         MIMode = 'gdb',
         miDebuggerServerAddress = 'localhost:4242',
-        miDebuggerPath = '/usr/bin/avr-gdb',
+        miDebuggerPath = windows and "C:\\msys64\\ucrt64\\bin\\gdb-multiarch.exe" or '/usr/bin/avr-gdb',
         cwd = '${workspaceFolder}',
         program = getpath,
     },
@@ -98,7 +90,7 @@ dap.configurations.cpp = {
         request = 'launch',
         MIMode = 'gdb',
         miDebuggerServerAddress = 'localhost:2331',
-        miDebuggerPath = 'arm-none-eabi-gdb',
+        miDebuggerPath = windows and "C:\\msys64\\ucrt64\\bin\\gdb-multiarch.exe" or '/usr/bin/avr-gdb',
         cwd = '${workspaceFolder}',
         program = getpath,
     },
@@ -112,7 +104,7 @@ dap.configurations.python = {
         type = "python",
         request = 'launch',
         program = getpath,
-        pythonPath = '/usr/bin/python3',
+        pythonPath = windows and "C:\\msys64\\ucrt64\\bin\\python3.exe" or "/usr/bin/python3",
         cwd = '${workspaceFolder}',
         console = "integratedTerminal",
         stopAtEntry = true,
@@ -172,3 +164,4 @@ end
 -- Key bindings
 keymap("n", "<F7>", "<cmd>lua require('dapui').open()<cr>", opts)
 keymap("n", "<F19>", "<cmd>lua require('dapui').close()<cr>", opts)
+
