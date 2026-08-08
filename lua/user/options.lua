@@ -35,6 +35,7 @@ local options = {
     guifont = "monospace:h17",               -- the font used in graphical neovim applications
 }
 
+
 if vim.fn.has("win32") == 1 then
     -- Point to your UCRT64/MSYS bash executable explicitly
     vim.opt.shell = "cmd.exe"
@@ -45,6 +46,38 @@ if vim.fn.has("win32") == 1 then
     vim.opt.shellquote = ""
 end
 
+-- Modify clipboard operation of 'unnamedplus' to accommodate windows
+local clip = vim.fn.has("wsl") == 1 and "powershell.exe" or "powershell"
+
+if vim.fn.has("win32") == 1 then
+    vim.g.clipboard = {
+        name = 'powershell-clean',
+        copy = {
+            ['+'] = { clip, '-NoProfile', '-Command', '$input | Set-Clipboard' },
+            ['*'] = { clip, '-NoProfile', '-Command', '$input | Set-Clipboard' },
+        },
+        paste = {
+            -- Use the powershell clip, but manually strip out extraneous ^M characters
+            ['+'] = function()
+                local out = vim.fn.systemlist({ clip, '-NoProfile', '-Command', 'Get-Clipboard' })
+                for i, line in ipairs(out) do
+                    out[i] = line:gsub('\r$', '')
+                end
+                return out
+            end,
+            ['*'] = function()
+                local out = vim.fn.systemlist({ clip, '-NoProfile', '-Command', 'Get-Clipboard' })
+                for i, line in ipairs(out) do
+                    out[i] = line:gsub('\r$', '')
+                end
+                return out
+            end,
+        },
+        cache_enabled = 0,
+    }
+end
+
+
 vim.opt.shortmess:append "c"
 
 for k, v in pairs(options) do
@@ -52,4 +85,5 @@ for k, v in pairs(options) do
 end
 
 vim.cmd "set whichwrap+=<,>,[,],h,l"
+vim.cmd [[set iskeyword+=-]]
 vim.cmd [[set iskeyword+=-]]
