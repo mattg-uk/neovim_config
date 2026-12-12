@@ -3,11 +3,14 @@ if not config_status_ok then
     return
 end
 
--- dap-python is configured at the end
-
-local keymap = vim.api.nvim_set_keymap
-local opts = { noremap = true, silent = true }
-
+-- --------------------------------------------------------------------------------------------
+-- Used to bring in the partner module that processes launch.json files
+--
+local ok, debugserver = pcall(require, "user.lsp.launch")
+if not ok then
+    error("Cannot find launch.lua!")
+    return
+end
 -----------------------------------------------------------------------------------------------
 -- nvim-dap
 
@@ -15,10 +18,14 @@ local opts = { noremap = true, silent = true }
 dap.defaults.fallback.terminal_win_cmd = 'vsplit new'
 dap.defaults.fallback.focus_terminal = true
 
+-----------------------------------------------------------------------------------------------
+-- Paths and OS
+--
 local windows = vim.fn.has("win32") == 1
 
 -- Get the AD7 debug adapter directly from Mason
-local cpptools = vim.fn.stdpath('data') .. '/mason/packages/cpptools/extension/debugAdapters/bin/OpenDebugAD7' .. (windows and '.exe' or '')
+local cpptools = vim.fn.stdpath('data') ..
+    '/mason/packages/cpptools/extension/debugAdapters/bin/OpenDebugAD7' .. (windows and '.exe' or '')
 
 -- Differentiate home directory on OS
 local home = windows and os.getenv('USERPROFILE') or os.getenv('HOME')
@@ -26,7 +33,9 @@ local home = windows and os.getenv('USERPROFILE') or os.getenv('HOME')
 -- Use the python .virtualenvs folder directly
 local pythonvenv = home .. (windows and '/Virtualenvs/debugpy/Scripts/python.exe' or '/.virtualenvs/debugpy/bin/python')
 
--- nvim-dap: debug adapters to launch / connect to debuggee
+-- ---------------------------------------------------------------------------------------------
+-- Adapters
+--
 dap.adapters.cppdbg = {
     id = 'cppdbg',
     type = 'executable',
@@ -43,12 +52,15 @@ dap.adapters.python = {
     args = { '-m', 'debugpy.adapter' }
 }
 
+-- ---------------------------------------------------------------------------------------------
+-- helper used to get paths
 local function getpath()
     return vim.fn.input({ prompt = 'Path to executable: ', default = vim.fn.getcwd() .. '/', completion = 'file' })
 end
 
+-- ---------------------------------------------------------------------------------------------
+-- Configuations
 
--- configurations for the debug adapters
 dap.configurations.cpp = {
     {
         name = "Launch file (cpptools)",
@@ -70,7 +82,7 @@ dap.configurations.cpp = {
         cwd = '${workspaceFolder}',
         MIMode = 'gdb',
         miDebuggerServerAddress = 'localhost:1234',
-        miDebuggerPath = windows and "C:\\msys64\\ucrt64\\bin\\gdb.exe"  or "/usr/bin/gdb",
+        miDebuggerPath = windows and "C:\\msys64\\ucrt64\\bin\\gdb.exe" or "/usr/bin/gdb",
     },
     -- for embedded targets, cpptools works best
     {
@@ -85,14 +97,24 @@ dap.configurations.cpp = {
     },
     -- Assumes a user configured symlink to the gcc-arm-none-eabi-xxx toolchain
     {
-        name = 'Attach to arm-none-eabi-gdb :2331',
+        name = 'Attach to arm-none-eabi-gdb :3333',
         type = 'cppdbg',
+        program = getpath,
         request = 'launch',
         MIMode = 'gdb',
-        miDebuggerServerAddress = 'localhost:2331',
-        miDebuggerPath = windows and "C:\\msys64\\ucrt64\\bin\\gdb-multiarch.exe" or '/usr/bin/avr-gdb',
+        MIDebuggerServerAddress = 'localhost:3333',
+        MIDebuggerPath = windows and "C:\\msys65\\ucrt64\\bin\\gdb-multiarch.exe" or 'arm-none-eabi-gdb',
         cwd = '${workspaceFolder}',
-        program = getpath,
+    },
+    {
+        name = 'Use launch.json file from .nvim folder',
+        type = 'cppdbg',
+        program = debugserver.launchfromjson,
+        request = 'launch',
+        MIMode = 'gdb',
+        MIDebuggerServerAddress = 'localhost:3333',
+        MIDebuggerPath = windows and "C:\\msys64\\ucrt64\\bin\\gdb-multiarch.exe" or 'arm-none-eabi-gdb',
+        cwd = '${workspaceFolder}',
     },
 }
 
@@ -111,7 +133,17 @@ dap.configurations.python = {
     }
 }
 
+-- ---------------------------------------------------------------------------------------------
+-- DAP events
+--
+dap.listeners.before.disconnect["stop_debug_server"] = debugserver.terminate
+
+-- ---------------------------------------------------------------------------------------------
 -- Key bindings
+
+local keymap = vim.api.nvim_set_keymap
+local opts = { noremap = true, silent = true }
+
 keymap("n", "<F5>", "<cmd>DapContinue<cr>", opts)
 keymap("n", "<F17>", "<cmd>DapTerminate<cr>", opts)
 keymap("n", "<F6>", "<cmd>DapToggleBreakpoint<cr>", opts)
@@ -138,7 +170,6 @@ vim.api.nvim_create_autocmd({ "BufEnter" }, {
     callback = terminalDebugKeymaps
 })
 
-
 -------------------------------------------------------------------------------------
 -- nvim-dap-python
 require('dap-python').setup(pythonvenv)
@@ -161,7 +192,10 @@ dap.listeners.before.launch.dapui_config = function()
     dapui.open()
 end
 
+dap.listeners.before.disconnect["dapui_config"] = function()
+    dapui.close()
+end
+
 -- Key bindings
 keymap("n", "<F7>", "<cmd>lua require('dapui').open()<cr>", opts)
 keymap("n", "<F19>", "<cmd>lua require('dapui').close()<cr>", opts)
-

@@ -22,7 +22,7 @@ local function setup_server(server_name)
     if settings_lua_file_exists[server_name .. ".lua"] then
         local config_file = "user.lsp.settings." .. server_name
         local extra_opts = require(config_file)
-        opts = vim.tbl_deep_extend("force", extra_opts, opts)
+        opts = vim.tbl_deep_extend("force", opts, extra_opts)
     end
     vim.lsp.config(server_name, opts)
 end
